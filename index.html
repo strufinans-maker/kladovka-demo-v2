@@ -609,14 +609,14 @@
             <span>Ежедневно, 10:00–19:00</span>
           </div>
         </div>
-        <form class="contact-form" id="lead-form" onsubmit="return false">
+        <form class="contact-form" id="lead-form" action="https://kladovka-voronezh.ru/api/lead" method="post">
           <h3>Заказать звонок</h3>
-          <p>Это демоверсия. Данные не сохраняются, заявки не отправляются.</p>
-          <div class="field"><label for="lead-name">Как к вам обращаться</label><input id="lead-name" autocomplete="off" placeholder="Ваше имя" required></div>
-          <div class="field"><label for="lead-phone">Номер телефона</label><input id="lead-phone" type="tel" inputmode="tel" autocomplete="off" value="+7 (___) ___-__-__" placeholder="+7 (___) ___-__-__" pattern="\+7 \([0-9]{3}\) [0-9]{3}-[0-9]{2}-[0-9]{2}" title="Введите номер полностью: +7 (___) ___-__-__" required></div>
+          <p>Оставьте телефон, чтобы обсудить стоимость и дату вывоза.</p>
+          <div class="field"><label for="lead-name">Как к вам обращаться</label><input id="lead-name" name="name" autocomplete="name" maxlength="80" placeholder="Ваше имя" required></div>
+          <div class="field"><label for="lead-phone">Номер телефона</label><input id="lead-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="+7 (___) ___-__-__" placeholder="+7 (___) ___-__-__" pattern="\+7 \([0-9]{3}\) [0-9]{3}-[0-9]{2}-[0-9]{2}" title="Введите номер полностью: +7 (___) ___-__-__" required></div>
           <label class="consent"><input type="checkbox" required><span>Согласен(на) на обработку персональных данных согласно политике конфиденциальности.</span></label>
           <div class="field" aria-hidden="true" style="position:absolute;left:-10000px"><label for="lead-company">Компания</label><input id="lead-company" name="website" tabindex="-1" autocomplete="off"></div>
-          <button class="button" type="button" disabled>Перезвоните мне</button>
+          <button class="button" type="submit">Перезвоните мне</button>
           <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -777,6 +777,45 @@
           mobileCta?.classList.add("is-hidden");
           leadForm.scrollIntoView({ behavior: "smooth", block: "start" });
         });
+      });
+
+      document.getElementById("lead-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        if (button.disabled) return;
+        const message = document.getElementById("form-message");
+        const name = form.elements.name.value.trim();
+        if (!name) {
+          message.textContent = "Введите ваше имя.";
+          form.elements.name.focus();
+          return;
+        }
+        const label = button.textContent;
+        button.disabled = true;
+        button.textContent = "Отправляем…";
+        message.textContent = "";
+        try {
+          const response = await fetch(form.action, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name,
+              phone: phoneInput.value,
+              consent: form.querySelector(".consent input").checked,
+              website: form.elements.website.value
+            }),
+            signal: AbortSignal.timeout(25000)
+          });
+          if (!response.ok || (await response.json()).ok !== true) throw new Error();
+          form.reset();
+          message.textContent = "Заявка отправлена. Мы скоро вам позвоним.";
+        } catch {
+          message.textContent = "Не удалось подтвердить отправку. Позвоните нам: +7 (473) 200-65-49.";
+        } finally {
+          button.disabled = false;
+          button.textContent = label;
+        }
       });
 
       document.getElementById("year").textContent = new Date().getFullYear();
