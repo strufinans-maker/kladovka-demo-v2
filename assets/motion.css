@@ -1,0 +1,56 @@
+
+/* Первый экран */
+.hero-photo { overflow:hidden; }
+.hero-photo > img { display:block; width:100%; height:100%; object-fit:cover; object-position:inherit; }
+.hero-photo .print { position:absolute; z-index:2; left:33.6%; top:63.5%; width:19%; transform:rotate(4deg); mix-blend-mode:multiply; color:#91391e; opacity:.84; }
+.print svg { display:block; width:100%; overflow:visible; }
+h1 > span { display:block; }
+h1 em { display:inline-block; position:relative; }
+.ink { position:absolute; width:46%; right:-1%; bottom:-.21em; height:.22em; overflow:visible; }
+.hero-actions a svg { transition:transform .4s; }
+.hero-actions a:hover svg { transform:translateX(5px); }
+@media(max-width:760px) {
+  .hero-photo { aspect-ratio:3/2; }
+  .hero-photo .print { mix-blend-mode:normal; opacity:.8; }
+  h1 em { vertical-align:top; line-height:1.32; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes focusIn { from { transform:scale(1.12); opacity:.18 } to { transform:scale(1); opacity:1 } }
+  @keyframes typeset { from { opacity:0; clip-path:inset(0 0 100%); transform:translateY(30px) } to { opacity:1; clip-path:inset(-20% -10% -30%); transform:none } }
+  @keyframes seal { 0%{opacity:0;transform:scale(2.25) rotate(-17deg)} 64%{opacity:.95;transform:scale(.94) rotate(6deg)} 85%{transform:scale(1.05) rotate(4deg)} }
+  @keyframes draw { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+  .hero-photo > img { animation:focusIn 1.45s cubic-bezier(.16,.8,.18,1) both; }
+  .hero-photo .print { animation:seal .49s 1.14s cubic-bezier(.2,.7,.2,1) backwards }
+  h1 > span, h1 em, .hero-copy, .hero-actions { animation:typeset .77s cubic-bezier(.18,.8,.18,1) backwards; }
+  h1 > span:nth-child(2){animation-delay:.1s}
+  h1 em{animation-delay:.2s}
+  .hero-copy{animation-delay:.33s}
+  .hero-actions{animation-delay:.42s}
+  .ink path { stroke-dasharray:1; animation:draw .62s .78s ease-out backwards; }
+  @keyframes unpack { 0%{opacity:0;transform:translateY(65%) rotate(12deg)} 78%{opacity:1;transform:translateY(-5%) rotate(-2deg)} }
+  .use-card.is-visible img { animation:unpack .89s var(--reveal-delay) cubic-bezier(.19,.75,.25,1) backwards; }
+  .use-card { transition:box-shadow .3s; }
+  .use-card:hover { box-shadow:0 14px 35px #743d231a; }
+  .use-card:hover img { transform:translateY(-4px) rotate(-3deg) scale(1.04); }
+  .use-card:nth-child(2):hover img { transform:translateY(-6px) rotate(3deg) scale(1.04); }
+  .estimate-price { font-variant-numeric:tabular-nums; }
+  html.motion-ready [data-reveal].is-visible { will-change:auto; transform:none; }
+}
+#how { background:var(--paper); padding-top:0; }
+.journey h2 { margin:0 0 28px; }
+.journey h2 span { display:inline-block; transition:color .35s,transform .35s; }
+.journey .current { color:var(--accent); transform:translateY(-.045em); }
+.panorama { position:relative; overflow:hidden; border-radius:24px; background:#f6e3cc; }
+#town { width:100%; height:clamp(264px,24.5vw,342px); display:block; }
+.playback { position:absolute; top:14px; right:14px; border-radius:50%; background:var(--paper); border:0; color:var(--ink); display:grid; place-items:center; width:44px; height:44px; cursor:pointer; }
+.playback:hover { color:var(--accent); }
+.track { position:absolute; bottom:0; width:100%; height:5px; background:#fff3; }
+.track div { width:100%; height:100%; background:#d7562e; transform:scaleX(0); transform-origin:left; }
+.step-grid { margin-top:30px; }
+.step { border-top:0; padding-top:0; }
+@media(max-width:760px) {
+  .journey h2 { font-size:clamp(20px,5.8vw,30px); letter-spacing:-.055em; margin-bottom:18px; }
+  #town {height:243px}
+  .panorama {border-radius:19px}
+  .playback {top:10px;right:10px;}
+}
